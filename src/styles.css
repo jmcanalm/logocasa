@@ -1,0 +1,42 @@
+/* Estilos básicos (responsable: persona 1). Colores del mockup. */
+:root {
+  --navy: #1d2b4f;
+  --bg: #eef3f8;
+  --accent: #c25e00;
+  --muted: #4a5a7a;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--navy);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1 { font-size: 24px; margin: 4px 0; }
+
+.screen { max-width: 480px; margin: 0 auto; padding: 20px 18px 40px; display: flex; flex-direction: column; gap: 12px; }
+.screen.wide { max-width: 900px; }
+.center { align-items: center; text-align: center; justify-content: center; }
+.screen.center { min-height: 100vh; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.between { justify-content: space-between; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.big { font-size: 36px; font-weight: 800; }
+
+.card { background: #fff; border: 0; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; text-align: left; font: inherit; color: inherit; }
+.card.dark { background: var(--navy); color: #fff; }
+.card.task { cursor: pointer; }
+.tag { align-self: flex-start; background: var(--bg); border-radius: 999px; padding: 4px 10px; font-size: 14px; font-weight: 700; }
+
+.btn { min-height: 44px; border: 0; border-radius: 12px; padding: 0 16px; font: inherit; font-weight: 700; background: #fff; color: var(--navy); cursor: pointer; }
+.btn.primary { background: var(--accent); color: #fff; }
+.btn.small { min-height: 36px; font-size: 14px; }
+
+.bar { height: 10px; border-radius: 999px; background: #dde6f0; overflow: hidden; }
+.bar > div { height: 100%; background: #f28c28; border-radius: 999px; transition: width 0.2s; }
+
+.meter { position: relative; width: 100%; height: 22px; border-radius: 999px; background: #dde6f0; }
+.meter .zone { position: absolute; top: 0; bottom: 0; background: #8fd39a; }
+.meter .needle { position: absolute; top: -6px; bottom: -6px; width: 4px; margin-left: -2px; background: var(--navy); border-radius: 2px; transition: left 0.08s linear; }
+
+label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; }
+select, input { min-height: 40px; border: 1px solid #c7d4e4; border-radius: 10px; padding: 0 10px; font: inherit; }
