@@ -1,8 +1,12 @@
 # Guía rápida de Git para LogoCasa
 
-La regla de oro: **nadie trabaja en `main`**. Cada tarea va en su propia rama y entra en `main` mediante una pull request (PR) que revisa otra persona.
+**Reparto:** Juan Marcos (1 · App e integración) · Hortense (2 · Audio) · Mario (3 · Gráficos) · Miriam (4 · Comunicación)
 
-Parejas de revisión: **1 ↔ 4** y **2 ↔ 3**.
+Las reglas:
+1. **Nadie trabaja en `main`.** Cada tarea va en su propia rama.
+2. Cada rama entra en `main` con una **pull request (PR)** que une **uno mismo**, sin esperar revisión.
+3. **Unid a menudo** (cada 2 o 3 días): ramas pequeñas dan menos conflictos.
+4. **No toquéis `src/contracts.js` ni archivos de otra persona** sin avisar antes en el grupo.
 
 ---
 
@@ -39,7 +43,7 @@ git checkout -b feat/audio-grabacion
 
 Nombres de rama: `feat/...` para algo nuevo, `fix/...` para arreglar un fallo, `docs/...` para documentación.
 
-En el tablero, mueve tu tarea a **In Progress**.
+En el tablero, mueve tu tarea a **In Progress** y apúntate su número (por ejemplo, `#7`).
 
 ---
 
@@ -64,50 +68,35 @@ git push                                    # las siguientes
 
 ---
 
-## Cuando la tarea está terminada: abrir la pull request
+## Cuando la tarea está terminada: PR y merge
 
-1. Ve al repositorio en GitHub. Saldrá un aviso amarillo con tu rama: pulsa **Compare & pull request**.
-2. **Título:** qué hace (por ejemplo, "Grabación y reproducción de voz").
-3. **Descripción:** una o dos frases y, al final, `Closes #12` (el número de la Issue). Así, al unirla, la tarea pasa sola a *Done*.
-4. A la derecha, en **Reviewers**, pon a tu pareja de revisión.
-5. **Create pull request**.
-6. En el tablero, mueve la tarea a **Review**.
-
----
-
-## Revisar la PR de tu pareja
-
-1. Entra en la PR → pestaña **Files changed**.
-2. Mira el código por encima: ¿se entiende?, ¿respeta los contratos de `src/contracts.js`?
-3. Si puedes, pruébala en tu ordenador:
-   ```bash
-   git fetch
-   git checkout feat/nombre-de-su-rama
-   npm install
-   npm run dev
-   ```
-4. **Review changes** → **Approve** (o **Request changes** con un comentario si algo falla).
-5. Si está aprobada: **Merge pull request** → **Confirm merge** → **Delete branch**.
-
-No hace falta ser experto para revisar: lo importante es que otra persona lo haya visto y probado.
+1. Comprueba que la app arranca sin errores: `npm run dev`.
+2. Ve al repositorio en GitHub. Saldrá un aviso amarillo con tu rama: pulsa **Compare & pull request**.
+3. **Título:** qué hace (por ejemplo, "Grabación y reproducción de voz").
+4. **Descripción:** una o dos frases y, al final, **`Closes #7`** (el número de tu tarea). Así la tarea pasa sola a *Done* al hacer el merge.
+5. ⚠️ **No elijas nada en "Projects"** en la barra lateral: la tarea ya se enlaza con el `Closes`. Si lo eliges, la PR aparece duplicada en el tablero.
+6. **Create pull request** → **Merge pull request** → **Confirm merge** → **Delete branch**.
+7. Avisa en el grupo: "He unido X, haced `git pull`".
 
 ---
 
-## Después de que se una tu PR
+## Después de cada merge (tuyo o de otro)
 
 ```bash
 git checkout main
 git pull
-git branch -d feat/audio-grabacion    # borrar tu rama local, ya no sirve
+git branch -d feat/audio-grabacion    # borrar tu rama local si era la tuya
 ```
 
-Y vuelta a empezar con la siguiente tarea.
+Así tienes lo último de todos antes de empezar la siguiente tarea.
+
+Juan Marcos, como integrador, después de cada merge de los demás comprueba con `npm run dev` que la app sigue arrancando y avisa si algo se ha roto.
 
 ---
 
 ## Problemas típicos
 
-**"Your branch is behind" o tu PR dice que hay conflictos**
+**Tu PR dice que hay conflictos ("This branch has conflicts")**
 Alguien ha cambiado `main` mientras trabajabas. Trae esos cambios a tu rama:
 ```bash
 git checkout main
@@ -131,6 +120,9 @@ git checkout -b feat/nombre-de-la-tarea    # te llevas los cambios a una rama nu
 **"Push rejected" al subir a main**
 Es la protección de la rama funcionando. Crea una rama y abre una PR.
 
+**La tarea no ha pasado a Done**
+Seguramente faltaba `Closes #N` en la descripción. Muévela a mano en el tablero.
+
 **No sé qué está pasando**
 `git status` te dice en qué rama estás y qué has cambiado. Si sigues perdido, pregunta en el grupo antes de borrar nada.
 
@@ -141,4 +133,4 @@ Es la protección de la rama funcionando. Crea una rama y abre una PR.
 VS Code lo hace todo con botones:
 - Abajo a la izquierda ves la rama actual: pulsa para **crear o cambiar de rama**.
 - Icono de **Source Control** (barra izquierda): escribe el mensaje y pulsa **Commit**, luego **Sync Changes** para subir.
-- Instala la extensión **GitHub Pull Requests** para crear y revisar PRs sin salir de VS Code.
+- La PR la abres y unes desde la web de GitHub, igual que arriba.
