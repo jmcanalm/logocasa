@@ -40,3 +40,20 @@ h1 { font-size: 24px; margin: 4px 0; }
 
 label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; }
 select, input { min-height: 40px; border: 1px solid #c7d4e4; border-radius: 10px; padding: 0 10px; font: inherit; }
+
+/* --- Pantalla de deberes (persona 1) --- */
+.capitalize { display: block; }
+.capitalize::first-letter { text-transform: uppercase; }
+.bold { font-weight: 800; }
+.lg { font-size: 18px; }
+.soft { color: #c9d7ee; }
+.dark-bar { background: #34466f; }
+.card.task, .card.call { flex-direction: row; align-items: center; gap: 14px; box-shadow: 0 2px 0 #d6e1ec; }
+.card.call { border: 2px solid var(--navy); }
+.card.call:disabled { opacity: 0.55; cursor: default; }
+.task-text { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
+.tool-icon { border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.check { width: 32px; height: 32px; border-radius: 50%; background: #2f8a3e; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.pill { background: var(--accent); color: #fff; font-weight: 800; font-size: 14px; padding: 8px 12px; border-radius: 999px; flex-shrink: 0; }
+.status.ok { color: #2f6b3a; }
+.status.off { color: #a04a00; }
