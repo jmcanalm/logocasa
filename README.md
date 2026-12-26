@@ -4,7 +4,7 @@ Proyecto final de **Entornos para Desarrollo de Aplicaciones Multimedia Multipla
 
 Una PWA para que los pacientes de logopedia practiquen en casa entre sesiones y el logopeda pueda ver si hacen los ejercicios y cómo los hacen. El logopeda asigna ejercicios desde su panel y el paciente los hace con herramientas multimedia.
 
-🔗 **App publicada:** https://logocasa-xxxx.vercel.app
+🔗 **App publicada:** https://logocasa.vercel.app
 
 Se actualiza sola cada vez que se une una PR a `main`. Cada PR tiene además su propio enlace de prueba, que Vercel añade como comentario en la PR.
 
