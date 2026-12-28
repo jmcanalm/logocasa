@@ -49,12 +49,23 @@ export default function Sonometro({ exercise, onBack }) {
     }
   }, [held]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  navigator.mediaDevices.ondevicechange = async () => {
-    await switchMic();
-    console.log(isMicOn());
-    setMic(isMicOn());
-  };
+  // Listener para detectar si el micrófono se deconecta por ejemplo
+  useEffect(() => {
+    const handleSwitchMic = async () => {
+      await switchMic();
+      console.log(isMicOn());
+      setMic(isMicOn());
+    };
+    navigator.mediaDevices.addEventListener("devicechange", handleSwitchMic);
+
+    return () => navigator.mediaDevices.removeEventListener("devicechange", handleSwitchMic);
+  }, []);
   
+  // Listener para detectar si el permiso de micrófono ha sido desactivado
+  // const status = await navigator.permissions.query({ name: 'microphone' });
+  // status.onchange = () => {
+  //   console.log('Mic permission changed to:', status.state); // "granted" | "denied" | "prompt"
+  // };   
 
   const pct = Math.min(100, Math.max(0, ((db + 60) / 60) * 100)); // -60..0 dBFS -> 0..100 %
   const msg = db < minDb ? 'Un poco más fuerte' : db > maxDb ? 'Estás forzando' : 'Volumen correcto';
