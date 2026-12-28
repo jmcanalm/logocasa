@@ -57,6 +57,11 @@ export function isMicOn() {
   return !!analyser;
 }
 
+export async function switchMic() {
+  stopMic();
+  await startMic();
+}
+
 // TODO (persona 2): grabar y reproducir (MediaRecorder o AudioBuffer) para «Grabar y comparar»
 // TODO (persona 2): metrónomo con scheduler de look-ahead (T1) y eco retardado con DelayNode
 
