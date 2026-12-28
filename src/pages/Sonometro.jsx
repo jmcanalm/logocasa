@@ -2,7 +2,7 @@
 // Ya funciona con datos de prueba; con «Activar micrófono» usa la voz real.
 
 import { useEffect, useRef, useState } from 'react';
-import { onAudio, startMic, stopMic, isMicOn } from '../audio/audioEngine.js';
+import { onAudio, startMic, stopMic, isMicOn, switchMic } from '../audio/audioEngine.js';
 import { saveResult } from '../store.js';
 import { send } from '../comms/link.js';
 
@@ -48,6 +48,13 @@ export default function Sonometro({ exercise, onBack }) {
       send(result);
     }
   }, [held]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  navigator.mediaDevices.ondevicechange = async () => {
+    await switchMic();
+    console.log(isMicOn());
+    setMic(isMicOn());
+  };
+  
 
   const pct = Math.min(100, Math.max(0, ((db + 60) / 60) * 100)); // -60..0 dBFS -> 0..100 %
   const msg = db < minDb ? 'Un poco más fuerte' : db > maxDb ? 'Estás forzando' : 'Volumen correcto';
