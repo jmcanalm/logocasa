@@ -7,6 +7,17 @@ import { TOOL_NAMES } from '../contracts.js';
 import { startAsTherapist, getMyCode } from '../comms/link.js';
 import VideoCall from '../comms/VideoCall.jsx';
 import { loadPanel, savePanel } from '../comms/panelStore.js';
+import { TOOL_STYLE } from '../components/ToolIcon.jsx';
+import './panel.css';
+
+// Cómo va un ejercicio: «Pendiente», «3 de 5 · mejor 4,2 s» o «Hecho · mejor 5 s»
+function progress(exercise, result) {
+  if (!result) return 'Pendiente';
+  const reps = exercise.params?.reps;
+  const best = result.best ? ` · mejor ${String(result.best).replace('.', ',')} s` : '';
+  if (reps && result.done < reps) return `${result.done} de ${reps}${best}`;
+  return `Hecho${best}`;
+}
 
 export default function Panel({ onExit }) {
   //const [results, setResults] = useState([]);
@@ -78,15 +89,20 @@ export default function Panel({ onExit }) {
       </section>
 
       <section className="card">
-        <strong>Resultados recibidos</strong>
-        {Object.keys(data.results).length === 0 && <span className="muted">Todavía nada</span>}
-        {Object.values(data.results).map((r, i) => (
-          <div key={i} className="row between">
-            <span>{r.exerciseId}</span>
-            <span>{r.done} hechas{r.best ? ` · mejor ${r.best} s` : ''}</span>
+        <strong>Deberes de esta semana</strong>
+        {data.exercises.length === 0 && <span className="muted">Todavía no has asignado nada</span>}
+        {data.exercises.map((e) => (
+          <div key={e.id} className="homework">
+            <span className="homework-tag" style={{ background: TOOL_STYLE[e.tool]?.bg, color: TOOL_STYLE[e.tool]?.fg }}>
+              {TOOL_NAMES[e.tool]}
+            </span>
+            <span className="homework-title">{e.title}</span>
+            <span className="small muted">{progress(e, data.results[e.id])}</span>
           </div>
         ))}
       </section>
+
+
     </main>
   );
 }
