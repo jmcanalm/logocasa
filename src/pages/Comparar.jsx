@@ -8,7 +8,20 @@ export default function Comparar({ exercise, onBack }) {
   const words = exercise.params.words ?? [];
   const [isRecording, setIsRecording] = useState(false);
   const [audioData, setAudioData] = useState(null);
+  const [audioUrl, setAudioUrl] = useState(null);
+  
   useEffect(() => () => stopMic(), []);
+  
+  useEffect(() => {
+    if (!audioData) {
+      setAudioUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(audioData);
+    setAudioUrl(url);
+
+    return () => URL.revokeObjectURL(url);
+  }, [audioData]);
 
   return (
     <main className="screen">
@@ -28,6 +41,7 @@ export default function Comparar({ exercise, onBack }) {
       <section className="card">
         <strong>Tu grabación</strong>
         {/* TODO (persona 2): grabar, guardar y reproducir la voz del paciente */}
+        {audioUrl && <audio controls src={audioUrl}/>}
         <Spectrum color="#C25E00" height={100} />
       </section>
 
@@ -35,8 +49,7 @@ export default function Comparar({ exercise, onBack }) {
       <button className="btn primary" style= { {background: isRecording ? 'gray' : "#C25E00"  } } onClick={async () => {await startRecording(); setIsRecording(isRecordingOn()); }}>
         Grabar
       </button>
-      <button className="btn primary" style= { {background: isRecording ? "#C25E00" : 'gray' } } onClick={async () => {setAudioData(await stopRecording()); setIsRecording(isRecordingOn());
-      }}>
+      <button className="btn primary" style= { {background: isRecording ? "#C25E00" : 'gray' } } onClick={async () => {setAudioData(await stopRecording()); setIsRecording(isRecordingOn()); }}>
         Detener
       </button>
     
