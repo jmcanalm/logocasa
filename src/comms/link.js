@@ -177,3 +177,21 @@ export function endCall() {
   send({ type: 'hangup' });
   closeCall();
 }
+
+// Apaga o enciende la cámara de verdad (también la luz)
+export async function setCamera(on) {
+  if (!on) {
+    const track = callState.local.getVideoTracks()[0];
+    track.enabled = false; // el otro pasa a ver negro
+    await new Promise((r) => setTimeout(r, 300)); // da tiempo a que le llegue
+    track.stop(); // se suelta la cámara
+    return;
+  }
+  
+  const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+  const track = stream.getVideoTracks()[0];
+  if (!call) return track.stop(); // han colgado mientras se encendía
+  const sender = call.peerConnection?.getSenders().find((s) => s.track?.kind === 'video');
+  await sender?.replaceTrack(track); // cambia el vídeo sin cortar la llamada
+  setCall({ local: new MediaStream([...callState.local.getAudioTracks(), track]) });
+}

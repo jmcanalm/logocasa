@@ -94,9 +94,12 @@ export default function Deberes({ onOpen, onExit }) {
             </span>
             {done ? (
               <span className="check" aria-label="Hecho">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
-                  <path d="M20 6L9 17l-5-5" />
-                </svg>
+                <div className="tool-icon call-icon">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="2" y="6" width="14" height="12" rx="2" />
+                    <path d="M16 10l6-3v10l-6-3" />
+                  </svg>
+              </div>
               </span>
             ) : (
               <span className="pill">Empezar</span>
@@ -106,17 +109,6 @@ export default function Deberes({ onOpen, onExit }) {
       })}
 
       <VideoCall name="logopeda" />
-
-      <button className="card call" disabled>
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-          <rect x="2" y="6" width="14" height="12" rx="2" />
-          <path d="M16 10l6-3v10l-6-3" />
-        </svg>
-        <span className="task-text">
-          <strong>Videollamada con tu logopeda</strong>
-          <span className="small muted">Disponible pronto</span>
-        </span>
-      </button>
 
       <p className={`small status ${online ? 'ok' : 'off'}`}>
         {online ? '● Conectado · funciona también sin conexión' : '● Sin conexión · tus deberes siguen aquí'}
