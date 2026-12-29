@@ -1,0 +1,3 @@
+.call-videos { position: relative; background: var(--navy); border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 3; }
+.call-remote { width: 100%; height: 100%; object-fit: cover; }
+.call-local { position: absolute; right: 10px; bottom: 10px; width: 28%; border-radius: 10px; border: 2px solid #fff; transform: scaleX(-1); }

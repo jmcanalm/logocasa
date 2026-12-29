@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { send, onMessage } from '../comms/link.js';
 import { TOOL_NAMES } from '../contracts.js';
 import { startAsTherapist, getMyCode } from '../comms/link.js';
+import VideoCall from '../comms/VideoCall.jsx';
 
 export default function Panel({ onExit }) {
   const [results, setResults] = useState([]);
@@ -48,7 +49,8 @@ export default function Panel({ onExit }) {
         <span className="muted small">Dáselo a tu paciente para que se conecte contigo</span>
       </section>
 
-      {/* TODO (persona 4): videollamada con PeerJS (vídeo del paciente + el propio) */}
+      <VideoCall name="paciente" />
+
       <section className="card">
         <strong>Nivel del paciente en directo</strong>
         <span className="big">{liveDb === null ? '—' : `${Number.isFinite(liveDb) ? liveDb.toFixed(0) : '−∞'} dBFS`}</span>

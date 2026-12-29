@@ -46,6 +46,7 @@ export function startAsTherapist(code) {
 
   peer.on('connection', (c) => {
     setupConn(c);
+    c.on('open', () => setStatus('on'));
     console.log('Se ha conectado un paciente');
   });
 
