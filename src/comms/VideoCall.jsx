@@ -13,11 +13,11 @@ function Video({ stream, className, muted = false }) {
   return <video ref={ref} className={className} autoPlay playsInline muted={muted} />;
 }
 
-export default function VideoCall({ name }) {
+export default function VideoCall({ name, title}) {
   const [call, setCall] = useState({ status: 'idle', local: null, remote: null });
   const [connected, setConnected] = useState(getStatus() === 'on');
 
-    const [micOn, setMicOn] = useState(true);
+  const [micOn, setMicOn] = useState(true);
   const [camOn, setCamOn] = useState(true);
   const [error, setError] = useState('');
 
@@ -60,7 +60,26 @@ export default function VideoCall({ name }) {
     };
   }, []);
 
-    // Sin llamada: la tarjeta entera es el botón de llamar
+  // Sin llamada, en el panel: título y botón a la derecha
+  if (call.status === 'idle' && title) {
+    return (
+      <div className="row between">
+        <div>
+          <h1>{title}</h1>
+          <span className="small muted">{error || (connected ? '● Conectado' : 'No está conectado')}</span>
+        </div>
+        <button className="btn call-start" onClick={() => tryCall(startCall)} disabled={!connected}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <rect x="2" y="6" width="14" height="12" rx="2" />
+            <path d="M16 10l6-3v10l-6-3" />
+          </svg>
+          Iniciar videollamada
+        </button>
+      </div>
+    );
+  }
+
+  // Sin llamada: la tarjeta entera es el botón de llamar
   if (call.status === 'idle') {
     return (
       <button className="card call" onClick={() => tryCall(startCall)} disabled={!connected}>
@@ -90,7 +109,7 @@ export default function VideoCall({ name }) {
       {call.status === 'ringing' && (
         <>
           <span>Tu {name} te está llamando</span>
-          <button className="btn primary" onClick={() => tryCall(answerCall)}>Contestar</button>
+          <button className="btn primary call-btn" onClick={() => tryCall(answerCall)}>Contestar</button>
         </>
       )}
 
@@ -110,7 +129,8 @@ export default function VideoCall({ name }) {
 
       {error && <span className="small">{error}</span>}
 
-      {call.status !== 'idle' && <button className="btn" onClick={endCall}>Colgar</button>}
+      {call.status !== 'idle' && <button className="btn call-btn" onClick={endCall}>Colgar</button>}
     </section>
   );
 }
+
