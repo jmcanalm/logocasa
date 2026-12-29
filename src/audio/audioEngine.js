@@ -15,6 +15,9 @@ let analyser = null;
 let stream = null;
 let rafId = null;
 const listeners = new Set();
+let mediaRecorder = null;
+let recordArray = [];
+let audioData = null;
 
 /** Suscribirse a los frames de audio. Devuelve la función para desuscribirse. */
 export function onAudio(fn) {
@@ -63,6 +66,70 @@ export async function switchMic() {
 }
 
 // TODO (persona 2): grabar y reproducir (MediaRecorder o AudioBuffer) para «Grabar y comparar»
+export async function startRecording() {
+  let audioIN = { audio: true };
+  // audio: true, para grabar
+
+  // pedir el micrófono
+  try {
+    stream = await navigator.mediaDevices.getUserMedia(audioIN);
+
+
+    // Pasa el audio stream a MediaRecorder
+    mediaRecorder = new MediaRecorder(stream);
+
+    mediaRecorder.ondataavailable = function (ev) {
+      recordArray.push(ev.data);
+    };
+
+    mediaRecorder.onerror = () => {
+      stopMic();
+      recordArray = [];
+      mediaRecorder = null;
+    };
+
+    mediaRecorder.start();
+
+
+
+  } catch (err) {
+    console.log(err.name, err.message);
+  }
+}
+
+
+export function stopRecording() {
+  if (!mediaRecorder || mediaRecorder.state === 'inactive') {
+    return Promise.resolve(null);
+  }
+
+  const recorder = mediaRecorder;
+
+  return new Promise((resolve, reject) => {
+    recorder.onstop = () => {
+      stopMic();
+      const type = recorder.mimeType || recordArray[0]?.type || 'audio/webm';
+      audioData = new Blob(recordArray, { type });
+      recordArray = [];
+      mediaRecorder = null;
+      resolve(audioData);
+    };
+
+    recorder.onerror = (ev) => {
+      stopMic();
+      recordArray = [];
+      mediaRecorder = null;
+      reject(ev.error);
+    };
+
+    recorder.stop();
+  });
+}
+
+export function isRecordingOn() {
+  return !!mediaRecorder;
+}
+
 // TODO (persona 2): metrónomo con scheduler de look-ahead (T1) y eco retardado con DelayNode
 
 function loop() {
