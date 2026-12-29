@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { send, onMessage } from '../comms/link.js';
 import { TOOL_NAMES } from '../contracts.js';
-import { startAsTherapist, getMyCode } from '../comms/link.js';
+import { startAsTherapist, getMyCode, onStatus } from '../comms/link.js';
 import VideoCall from '../comms/VideoCall.jsx';
 import { loadPanel, savePanel } from '../comms/panelStore.js';
 import { TOOL_STYLE } from '../components/ToolIcon.jsx';
@@ -48,6 +48,15 @@ export default function Panel({ onExit }) {
   useEffect(() => {
     savePanel(data);
   }, [data]);
+
+  // Al conectarse el paciente, se le envían todos sus deberes
+  useEffect(
+    () =>
+      onStatus((s) => {
+        if (s === 'on') loadPanel().exercises.forEach((exercise) => send({ type: 'assign', exercise }));
+      }),
+    []
+  );
 
   useEffect(() => {
     startAsTherapist(code); // Se asigna un código al logopeda, que el paciente debe introducir para conectarse

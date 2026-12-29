@@ -9,7 +9,7 @@
 // TODO (persona 4): añadir la videollamada (call + MediaStream).
 
 import Peer from 'peerjs';
-import { getExercises, getResult } from '../store.js';
+import { getExercises, getResult, addExercise } from '../store.js';
 
 const PREFIX = 'logocasa-';
 let peer = null; // mi «dispositivo»
@@ -29,6 +29,7 @@ function setupConn(c) {
   conn = c;
   conn.on('data', (msg) => {
     if (msg.type === 'hangup') return closeCall(); // el otro ha colgado
+    if (msg.type === 'assign') addExercise(msg.exercise); // se guarda aunque esté en otra pantalla
     listeners.forEach((fn) => fn(msg));
   });
   conn.on('close', () => {
