@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import { send, onMessage } from '../comms/link.js';
 import { TOOL_NAMES } from '../contracts.js';
+import { startAsTherapist } from '../comms/link.js';
 
 export default function Panel({ onExit }) {
   const [results, setResults] = useState([]);
@@ -19,6 +20,10 @@ export default function Panel({ onExit }) {
       }),
     []
   );
+
+  useEffect(() => {
+    startAsTherapist('logopeda_general'); // código provisional, solo para probar
+  }, []);
 
   const assign = () => {
     const params = {

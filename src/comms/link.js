@@ -10,6 +10,12 @@
 //                   y añadir la videollamada (call + MediaStream). La interfaz
 //                   send / onMessage debe seguir siendo la misma.
 
+import Peer from 'peerjs';
+
+const PREFIX = 'logocasa-';
+let peer = null; // mi «dispositivo»
+let conn = null; // la conexión con el otro dispositivo
+
 const channel = new BroadcastChannel('logocasa');
 const listeners = new Set();
 
@@ -22,4 +28,19 @@ export function send(msg) {
 export function onMessage(fn) {
   listeners.add(fn);
   return () => listeners.delete(fn);
+}
+
+export function startAsTherapist(code) {
+  if (peer) return; // ya está creado
+
+  peer = new Peer(PREFIX + code);
+
+  peer.on('open', (id) => console.log('Esperando al paciente en', id));
+
+  peer.on('connection', (c) => {
+    conn = c;
+    console.log('Se ha conectado un paciente');
+  });
+
+  peer.on('error', (err) => console.log('Error de PeerJS:', err.type));
 }
