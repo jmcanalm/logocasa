@@ -1,11 +1,12 @@
 // Pantalla · Grabar y comparar (audio: persona 2 · espectrogramas: persona 3)
 
-import { useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import Spectrum from '../graphics/Spectrum.jsx';
 import { stopMic } from '../audio/audioEngine.js';
 
 export default function Comparar({ exercise, onBack }) {
   const words = exercise.params.words ?? [];
+  const [isRecording, setIsRecording] = useState(false);
   useEffect(() => () => stopMic(), []);
 
   return (
@@ -30,7 +31,11 @@ export default function Comparar({ exercise, onBack }) {
       </section>
 
       {/* TODO (persona 2): comparar el centro de energía de la «s» (kHz) entre modelo y paciente */}
-      <button className="btn primary">Grabar</button>
+      {!isRecording && (
+        <button id="btnStartRecording" className="btn primary" onClick={async () => { await record(); setIsRecording(true); }}>
+          Grabar
+        </button>
+      )}
     </main>
   );
 }
