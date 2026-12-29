@@ -75,6 +75,7 @@ export function startAsPatient(code) {
   peer = new Peer();
   peer.on('open', () => {
     setupConn(peer.connect(PREFIX + code, { serialization: 'json' }));
+    conn.on('error', () => setStatus('error')); // la red no permite la conexión
     conn.on('open', () => {
       setStatus('on');
       // Envía lo que el paciente hizo sin conexión
