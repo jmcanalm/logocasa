@@ -64,3 +64,13 @@ export function startAsPatient(code) {
 
   peer.on('error', (err) => console.log('Error de PeerJS:', err.type));
 }
+
+// Código fijo del logopeda: se crea la primera vez y se guarda en el navegador
+export function getMyCode() {
+  let code = localStorage.getItem('logocasa-codigo');
+  if (!code) {
+    code = String(Math.floor(100000 + Math.random() * 900000));
+    localStorage.setItem('logocasa-codigo', code);
+  }
+  return code;
+}
