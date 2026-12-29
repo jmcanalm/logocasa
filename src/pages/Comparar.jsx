@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Spectrum from '../graphics/Spectrum.jsx';
-import { stopMic } from '../audio/audioEngine.js';
+import { stopMic, startRecording, stopRecording } from '../audio/audioEngine.js';
 
 export default function Comparar({ exercise, onBack }) {
   const words = exercise.params.words ?? [];
@@ -31,16 +31,13 @@ export default function Comparar({ exercise, onBack }) {
       </section>
 
       {/* TODO (persona 2): comparar el centro de energía de la «s» (kHz) entre modelo y paciente */}
-      {!isRecording && (
-        <button id="btnStartRecording" className="btn primary" onClick={async () => { await record(); setIsRecording(true); }}>
-          Grabar
-        </button>
-      )}
-      {isRecording && (
-        <button id="btnStopRecording" className="btn primary" onClick={ () => { setIsRecording(false); }}>
-          Detener
-        </button>
-      )}
+      <button id="btnStartRecording" className="btn primary" style= { {background: isRecording ? 'gray' : "#C25E00"  } } onClick={async () => {startRecording(); setIsRecording(true); }}>
+        Grabar
+      </button>
+      <button id="btnStopRecording" className="btn primary" style= { {background: isRecording ? "#C25E00" : 'gray' } } onClick={() => {stopRecording(); setIsRecording(false); }}>
+        Detener
+      </button>
+    
     </main>
   );
 }

@@ -15,6 +15,9 @@ let analyser = null;
 let stream = null;
 let rafId = null;
 const listeners = new Set();
+let mediaRecorder = null;
+let recordArray = [];
+let audioData = null;
 
 /** Suscribirse a los frames de audio. Devuelve la función para desuscribirse. */
 export function onAudio(fn) {
@@ -63,7 +66,8 @@ export async function switchMic() {
 }
 
 // TODO (persona 2): grabar y reproducir (MediaRecorder o AudioBuffer) para «Grabar y comparar»
-export async function record() {
+export async function startRecording() {
+  console.log('start');
   let audioIN = { audio: true };
   // audio: true, para grabar
 
@@ -71,101 +75,37 @@ export async function record() {
   try {
     stream = await navigator.mediaDevices.getUserMedia(audioIN);
 
-    // Botón para empezar a grabar
-    let start = document.getElementById('btnStartRecording');
 
-    // Botón para detener la grabación
-    let stop = document.getElementById('btnStopRecording');
     // Pasa el audio stream a MediaRecorder
-    let mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder = new MediaRecorder(stream);
+
+    mediaRecorder.start();
+
+    mediaRecorder.ondataavailable = function (ev) {
+      recordArray.push(ev.data);
+    }
+
+    mediaRecorder.onstop = () => {
+      audioData = new Blob(recordArray, 
+      { 'type': 'audio/mp3;' });
+      recordArray = [];
+      stopMic();
+    }
+    console.log(mediaRecorder);
+
   } catch (err) {
     console.log(err.name, err.message);
   }
+}
 
-// }
-  
-        // Connect the media stream to the
-        // first audio element
-        let audio = document.querySelector('audio');
-        //returns the recorded audio via 'audio' tag
-  
-        // 'srcObject' is a property which 
-        // takes the media object
-        // This is supported in the newer browsers
-        if ("srcObject" in audio) {
-          audio.srcObject = mediaStreamObj;
-        }
-        else {   // Old version
-          audio.src = window.URL
-            .createObjectURL(mediaStreamObj);
-        }
-  
-        // It will play the audio
-        audio.onloadedmetadata = function (ev) {
-  
-          // Play the audio in the 2nd audio
-          // element what is being recorded
-          audio.play();
-        };
-  
-        // Stop record
-        
-  
-        // 2nd audio tag for play the audio
-        let playAudio = document.getElementById('audioPlay');  // Corrected ID
-  
-        // This is the main thing to record 
-        // the audio 'MediaRecorder' API
-        let mediaRecorder = new MediaRecorder(mediaStreamObj);
-        // Pass the audio stream 
-  
-        // Start event
-        start.addEventListener('click', function (ev) {
-          mediaRecorder.start();
-          // console.log(mediaRecorder.state);
-        })
-  
-        // Stop event
-        stop.addEventListener('click', function (ev) {
-          mediaRecorder.stop();
-          // console.log(mediaRecorder.state);
-        });
-  
-        // If audio data available then push 
-        // it to the chunk array
-        mediaRecorder.ondataavailable = function (ev) {
-          dataArray.push(ev.data);
-        }
-  
-        // Chunk array to store the audio data 
-        let dataArray = [];
-  
-        // Convert the audio data into blob 
-        // after stopping the recording
-        mediaRecorder.onstop = function (ev) {
-  
-          // blob of type mp3
-          let audioData = new Blob(dataArray, 
-                    { 'type': 'audio/mp3;' });
-          
-          // After filling up the chunk 
-          // array, make it empty
-          dataArray = [];
-  
-          // Creating audio URL with reference 
-          // of created blob named 'audioData'
-          let audioSrc = window.URL
-              .createObjectURL(audioData);
-  
-          // Pass the audio URL to the 2nd audio tag
-          playAudio.src = audioSrc;
-        }
-      })
-  
-      // If any error occurs then handle the error 
-      .catch(function (err) {
-        console.log(err.name, err.message);
-      });
+
+export function stopRecording() {
+  console.log('stop');
+  mediaRecorder.stop();
+  console.log(recordArray);
+  console.log(mediaRecorder);
+}
+
 // TODO (persona 2): metrónomo con scheduler de look-ahead (T1) y eco retardado con DelayNode
 
 function loop() {
