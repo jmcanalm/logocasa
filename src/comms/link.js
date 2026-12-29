@@ -27,8 +27,14 @@ export function send(msg) {
 // Prepara la conexión para recibir mensajes (la usan los dos)
 function setupConn(c) {
   conn = c;
-  conn.on('data', (msg) => listeners.forEach((fn) => fn(msg)));
-  conn.on('close', () => setStatus('off'));
+  conn.on('data', (msg) => {
+    if (msg.type === 'hangup') return closeCall(); // el otro ha colgado
+    listeners.forEach((fn) => fn(msg));
+  });
+  conn.on('close', () => {
+    setStatus('off');
+    closeCall(); // si se pierde la conexión, se corta la llamada
+  });
 }
 
 export function onMessage(fn) {
@@ -131,8 +137,8 @@ async function openCamera() {
 function setupCall(c) {
   call = c;
   call.on('stream', (remote) => setCall({ status: 'active', remote }));
-  call.on('close', endCall);
-  call.on('error', endCall);
+  call.on('close', closeCall);
+  call.on('error', closeCall);
 }
 
 // Cuando me llaman (lo usan los dos)
@@ -153,14 +159,21 @@ export async function startCall() {
 
 export async function answerCall() {
   const local = await openCamera();
-  if (!call) return endCall(); // han colgado mientras se abría la cámara
+  if (!call) return closeCall(); // han colgado mientras se abría la cámara
   call.answer(local);
 }
 
-export function endCall() {
+// Cierra la llamada en este lado
+function closeCall() {
   const c = call;
   call = null;
   c?.close();
   callState.local?.getTracks().forEach((t) => t.stop()); // apaga la cámara
   setCall({ status: 'idle', local: null, remote: null });
+}
+
+// Botón «Colgar»: avisa al otro y cierra
+export function endCall() {
+  send({ type: 'hangup' });
+  closeCall();
 }
