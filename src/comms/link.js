@@ -4,13 +4,12 @@
 //   const stop = onMessage((msg) => { ... });
 //   send({ type: 'result', exerciseId: 'e1', done: 3, best: 4.2 });
 //
-// AHORA: usa BroadcastChannel, que conecta pestañas del MISMO navegador.
-// Sirve para probar: abre la app en dos pestañas, una como paciente y otra como logopeda.
-// TODO (persona 4): sustituir por PeerJS (DataChannel) para conectar dos dispositivos,
-//                   y añadir la videollamada (call + MediaStream). La interfaz
-//                   send / onMessage debe seguir siendo la misma.
+// Usa PeerJS (DataChannel) para conectar dos dispositivos.
+// El logopeda espera con su código y el paciente se conecta a él.
+// TODO (persona 4): añadir la videollamada (call + MediaStream).
 
 import Peer from 'peerjs';
+import { getExercises, getResult } from '../store.js';
 
 const PREFIX = 'logocasa-';
 let peer = null; // mi «dispositivo»
@@ -53,18 +52,6 @@ export function startAsTherapist(code) {
   peer.on('error', (err) => console.log('Error de PeerJS:', err.type));
 }
 
-/* export function startAsPatient(code) {
-  if (peer) return; // ya está creado
-
-  peer = new Peer(); // sin código: PeerJS le da uno cualquiera
-
-  peer.on('open', () => {
-    setupConn(peer.connect(PREFIX + code, { serialization: 'json' }));
-    conn.on('open', () => console.log('Conectado con el logopeda'));
-  });
-
-  peer.on('error', (err) => console.log('Error de PeerJS:', err.type));
-} */
 
 function setStatus(s) {
   status = s;
@@ -88,7 +75,14 @@ export function startAsPatient(code) {
   peer = new Peer();
   peer.on('open', () => {
     setupConn(peer.connect(PREFIX + code, { serialization: 'json' }));
-    conn.on('open', () => setStatus('on'));
+    conn.on('open', () => {
+      setStatus('on');
+      // Envía lo que el paciente hizo sin conexión
+      getExercises().forEach((e) => {
+        const result = getResult(e.id);
+        if (result) send(result);
+      });
+    });
   });
   peer.on('error', (err) => {
     console.log('Error de PeerJS:', err.type);

@@ -16,7 +16,7 @@ export default function Panel({ onExit }) {
   useEffect(
     () =>
       onMessage((msg) => {
-        if (msg.type === 'result') setResults((r) => [msg, ...r].slice(0, 20));
+        if (msg.type === 'result') setResults((r) => [msg, ...r.filter((x) => x.exerciseId !== msg.exerciseId)].slice(0, 20));
         if (msg.type === 'live') setLiveDb(msg.db);
       }),
     []
