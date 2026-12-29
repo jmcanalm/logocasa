@@ -16,10 +16,10 @@ const PREFIX = 'logocasa-';
 let peer = null; // mi «dispositivo»
 let conn = null; // la conexión con el otro dispositivo
 
-//const channel = new BroadcastChannel('logocasa'); //BORRAR: solo sirve para probar en el mismo navegador
-const listeners = new Set();
+let status = 'off'; // Estado de la conexión del paciente: 'off' | 'connecting' | 'on' | 'error'
 
-//channel.onmessage = (e) => listeners.forEach((fn) => fn(e.data)); //BORRAR: solo sirve para probar en el mismo navegador
+const statusListeners = new Set();
+const listeners = new Set();
 
 export function send(msg) {
   if (conn?.open) conn.send(msg); // si no hay conexión, no se envía
@@ -29,7 +29,8 @@ export function send(msg) {
 function setupConn(c) {
   conn = c;
   conn.on('data', (msg) => listeners.forEach((fn) => fn(msg)));
-  conn.on('close', () => console.log('Conexión cerrada'));
+  //conn.on('close', () => console.log('Conexión cerrada'));
+  conn.on('close', () => setStatus('off'));
 }
 
 export function onMessage(fn) {
@@ -52,7 +53,7 @@ export function startAsTherapist(code) {
   peer.on('error', (err) => console.log('Error de PeerJS:', err.type));
 }
 
-export function startAsPatient(code) {
+/* export function startAsPatient(code) {
   if (peer) return; // ya está creado
 
   peer = new Peer(); // sin código: PeerJS le da uno cualquiera
@@ -63,6 +64,36 @@ export function startAsPatient(code) {
   });
 
   peer.on('error', (err) => console.log('Error de PeerJS:', err.type));
+} */
+
+function setStatus(s) {
+  status = s;
+  statusListeners.forEach((fn) => fn(s));
+}
+
+export function getStatus() {
+  return status;
+}
+
+export function onStatus(fn) {
+  statusListeners.add(fn);
+  return () => statusListeners.delete(fn);
+}
+
+export function startAsPatient(code) {
+  if (conn?.open) return; // ya está conectado
+  peer?.destroy(); // por si el intento anterior falló
+  setStatus('connecting');
+
+  peer = new Peer();
+  peer.on('open', () => {
+    setupConn(peer.connect(PREFIX + code, { serialization: 'json' }));
+    conn.on('open', () => setStatus('on'));
+  });
+  peer.on('error', (err) => {
+    console.log('Error de PeerJS:', err.type);
+    if (!conn?.open) setStatus('error');
+  });
 }
 
 // Código fijo del logopeda: se crea la primera vez y se guarda en el navegador

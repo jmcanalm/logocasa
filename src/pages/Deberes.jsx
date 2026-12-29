@@ -11,6 +11,7 @@ import { getExercises, addExercise, getResult } from '../store.js';
 import { TOOL_NAMES } from '../contracts.js';
 import { onMessage } from '../comms/link.js';
 import ToolIcon, { TOOL_STYLE } from '../components/ToolIcon.jsx';
+import ConnectCard from '../comms/ConnectCard.jsx';
 
 // Texto corto bajo el título, según la herramienta y sus parámetros
 function detail(e) {
@@ -64,6 +65,8 @@ export default function Deberes({ onOpen, onExit }) {
         </div>
         <button className="btn small" onClick={onExit}>Salir</button>
       </header>
+
+      <ConnectCard /> 
 
       <section className="card dark">
         <div className="row between">
