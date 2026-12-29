@@ -2,3 +2,7 @@
 .homework { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #e6ecf3; }
 .homework-tag { width: 130px; flex-shrink: 0; text-align: center; border-radius: 8px; padding: 4px 8px; font-size: 13px; font-weight: 800; }
 .homework-title { flex: 1; min-width: 0; }
+
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fields input { width: 100%; }
+.wide .btn:disabled { opacity: 0.5; cursor: default; }

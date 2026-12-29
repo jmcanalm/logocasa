@@ -19,6 +19,13 @@ function progress(exercise, result) {
   return `Hecho${best}`;
 }
 
+// Título que se propone al elegir cada herramienta
+const TITLES = {
+  sonometro: 'Mantén la «aaa»',
+  comparar: 'Palabras con «s»',
+  ritmo: 'Lectura con metrónomo',
+};
+
 export default function Panel({ onExit }) {
   //const [results, setResults] = useState([]);
   const [data, setData] = useState(loadPanel); // { exercises, results }
@@ -26,6 +33,8 @@ export default function Panel({ onExit }) {
   const [tool, setTool] = useState('sonometro');
   const [title, setTitle] = useState('Mantén la «aaa»');
   const [code] = useState(getMyCode);
+  const [form, setForm] = useState({ words: 'sopa, mesa, casa', secs: 5, reps: 5, bpm: 80, minutes: 1 });
+  const setField = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
   useEffect(
     () =>
@@ -44,13 +53,21 @@ export default function Panel({ onExit }) {
     startAsTherapist(code); // Se asigna un código al logopeda, que el paciente debe introducir para conectarse
   }, [code]);
 
+  // Parámetros del ejercicio según la herramienta (formato de contracts.js)
+  const params = {
+    sonometro: { secs: Number(form.secs), minDb: -30, maxDb: -15, reps: Number(form.reps) },
+    comparar: { words: form.words.split(',').map((w) => w.trim()).filter(Boolean) },
+    ritmo: { bpm: Number(form.bpm), minutes: Number(form.minutes), daf: true, delayMs: 100 },
+  }[tool];
+
+  const valid = title.trim() !== '' && {
+    sonometro: params.secs > 0 && params.reps > 0,
+    comparar: params.words?.length > 0,
+    ritmo: params.bpm > 0 && params.minutes > 0,
+  }[tool];
+
   const assign = () => {
-    const params = {
-      sonometro: { secs: 5, minDb: -30, maxDb: -15, reps: 5 },
-      comparar: { words: ['silla', 'sol', 'oso'] },
-      ritmo: { bpm: 80, minutes: 1, daf: true, delayMs: 100 },
-    }[tool];
-    const exercise = { id: `e${Date.now()}`, tool, title, params };
+    const exercise = { id: `e${Date.now()}`, tool, title: title.trim(), params };
     send({ type: 'assign', exercise });
     setData((d) => ({ ...d, exercises: [...d.exercises, exercise] }));
   };
@@ -78,14 +95,33 @@ export default function Panel({ onExit }) {
       <section className="card">
         <strong>Asignar ejercicio</strong>
         <label>Herramienta
-          <select value={tool} onChange={(e) => setTool(e.target.value)}>
+          <select value={tool} onChange={(e) => { setTool(e.target.value); setTitle(TITLES[e.target.value]); }}>
             {Object.entries(TOOL_NAMES).filter(([k]) => k !== 'espejo').map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
         </label>
         <label>Título
           <input value={title} onChange={(e) => setTitle(e.target.value)} />
         </label>
-        <button className="btn primary" onClick={assign}>Enviar al paciente</button>
+
+        {tool === 'comparar' && (
+          <label>Palabras, separadas por comas
+            <input value={form.words} onChange={setField('words')} />
+          </label>
+        )}
+        {tool === 'sonometro' && (
+          <div className="fields">
+            <label>Segundos<input type="number" min="1" value={form.secs} onChange={setField('secs')} /></label>
+            <label>Repeticiones<input type="number" min="1" value={form.reps} onChange={setField('reps')} /></label>
+          </div>
+        )}
+        {tool === 'ritmo' && (
+          <div className="fields">
+            <label>Pulsos por minuto<input type="number" min="1" value={form.bpm} onChange={setField('bpm')} /></label>
+            <label>Minutos<input type="number" min="1" value={form.minutes} onChange={setField('minutes')} /></label>
+          </div>
+        )}
+
+        <button className="btn primary" onClick={assign} disabled={!valid}>Enviar al paciente</button>
       </section>
 
       <section className="card">
