@@ -4,21 +4,27 @@
 import { useEffect, useState } from 'react';
 import { send, onMessage } from '../comms/link.js';
 import { TOOL_NAMES } from '../contracts.js';
+import { startAsTherapist, getMyCode } from '../comms/link.js';
 
 export default function Panel({ onExit }) {
   const [results, setResults] = useState([]);
   const [liveDb, setLiveDb] = useState(null);
   const [tool, setTool] = useState('sonometro');
   const [title, setTitle] = useState('Mantén la «aaa»');
+  const [code] = useState(getMyCode);
 
   useEffect(
     () =>
       onMessage((msg) => {
-        if (msg.type === 'result') setResults((r) => [msg, ...r].slice(0, 20));
+        if (msg.type === 'result') setResults((r) => [msg, ...r.filter((x) => x.exerciseId !== msg.exerciseId)].slice(0, 20));
         if (msg.type === 'live') setLiveDb(msg.db);
       }),
     []
   );
+
+  useEffect(() => {
+    startAsTherapist(code); // Se asigna un código al logopeda, que el paciente debe introducir para conectarse
+  }, [code]);
 
   const assign = () => {
     const params = {
@@ -35,6 +41,12 @@ export default function Panel({ onExit }) {
         <h1>Panel del logopeda</h1>
         <button className="btn small" onClick={onExit}>Salir</button>
       </header>
+
+      <section className="card">
+        <strong>Tu código</strong>
+        <span className="big">{code}</span>
+        <span className="muted small">Dáselo a tu paciente para que se conecte contigo</span>
+      </section>
 
       {/* TODO (persona 4): videollamada con PeerJS (vídeo del paciente + el propio) */}
       <section className="card">
