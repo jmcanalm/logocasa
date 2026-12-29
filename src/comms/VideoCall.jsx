@@ -60,7 +60,7 @@ export default function VideoCall({ name }) {
     };
   }, []);
 
-    // Sin llamada: la tarjeta entera es el botón de llamar
+  // Sin llamada: la tarjeta entera es el botón de llamar
   if (call.status === 'idle') {
     return (
       <button className="card call" onClick={() => tryCall(startCall)} disabled={!connected}>

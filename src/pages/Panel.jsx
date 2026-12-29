@@ -6,9 +6,11 @@ import { send, onMessage } from '../comms/link.js';
 import { TOOL_NAMES } from '../contracts.js';
 import { startAsTherapist, getMyCode } from '../comms/link.js';
 import VideoCall from '../comms/VideoCall.jsx';
+import { loadPanel, savePanel } from '../comms/panelStore.js';
 
 export default function Panel({ onExit }) {
-  const [results, setResults] = useState([]);
+  //const [results, setResults] = useState([]);
+  const [data, setData] = useState(loadPanel); // { exercises, results }
   const [liveDb, setLiveDb] = useState(null);
   const [tool, setTool] = useState('sonometro');
   const [title, setTitle] = useState('Mantén la «aaa»');
@@ -17,11 +19,15 @@ export default function Panel({ onExit }) {
   useEffect(
     () =>
       onMessage((msg) => {
-        if (msg.type === 'result') setResults((r) => [msg, ...r.filter((x) => x.exerciseId !== msg.exerciseId)].slice(0, 20));
+        if (msg.type === 'result') setData((d) => ({ ...d, results: { ...d.results, [msg.exerciseId]: msg } }));
         if (msg.type === 'live') setLiveDb(msg.db);
       }),
     []
   );
+
+  useEffect(() => {
+    savePanel(data);
+  }, [data]);
 
   useEffect(() => {
     startAsTherapist(code); // Se asigna un código al logopeda, que el paciente debe introducir para conectarse
@@ -33,7 +39,9 @@ export default function Panel({ onExit }) {
       comparar: { words: ['silla', 'sol', 'oso'] },
       ritmo: { bpm: 80, minutes: 1, daf: true, delayMs: 100 },
     }[tool];
-    send({ type: 'assign', exercise: { id: `e${Date.now()}`, tool, title, params } });
+    const exercise = { id: `e${Date.now()}`, tool, title, params };
+    send({ type: 'assign', exercise });
+    setData((d) => ({ ...d, exercises: [...d.exercises, exercise] }));
   };
 
   return (
@@ -71,8 +79,8 @@ export default function Panel({ onExit }) {
 
       <section className="card">
         <strong>Resultados recibidos</strong>
-        {results.length === 0 && <span className="muted">Todavía nada</span>}
-        {results.map((r, i) => (
+        {Object.keys(data.results).length === 0 && <span className="muted">Todavía nada</span>}
+        {Object.values(data.results).map((r, i) => (
           <div key={i} className="row between">
             <span>{r.exerciseId}</span>
             <span>{r.done} hechas{r.best ? ` · mejor ${r.best} s` : ''}</span>
