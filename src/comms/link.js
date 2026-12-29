@@ -28,7 +28,6 @@ export function send(msg) {
 function setupConn(c) {
   conn = c;
   conn.on('data', (msg) => listeners.forEach((fn) => fn(msg)));
-  //conn.on('close', () => console.log('Conexión cerrada'));
   conn.on('close', () => setStatus('off'));
 }
 
@@ -41,6 +40,7 @@ export function startAsTherapist(code) {
   if (peer) return; // ya está creado
 
   peer = new Peer(PREFIX + code);
+  listenCalls(); // para la videollamada
 
   peer.on('open', (id) => console.log('Esperando al paciente en', id));
 
@@ -73,6 +73,8 @@ export function startAsPatient(code) {
   setStatus('connecting');
 
   peer = new Peer();
+  listenCalls(); // para la videollamada
+
   peer.on('open', () => {
     setupConn(peer.connect(PREFIX + code, { serialization: 'json' }));
     conn.on('error', () => setStatus('error')); // la red no permite la conexión
@@ -99,4 +101,65 @@ export function getMyCode() {
     localStorage.setItem('logocasa-codigo', code);
   }
   return code;
+}
+
+// --- Videollamada ---
+let call = null; // la llamada actual
+// status: 'idle' (nada) | 'calling' (llamando) | 'ringing' (me llaman) | 'active' (en llamada)
+let callState = { status: 'idle', local: null, remote: null };
+const callListeners = new Set();
+
+function setCall(changes) {
+  callState = { ...callState, ...changes };
+  callListeners.forEach((fn) => fn(callState));
+}
+
+// Avisa a la pantalla cada vez que cambia la llamada
+export function onCall(fn) {
+  callListeners.add(fn);
+  fn(callState);
+  return () => callListeners.delete(fn);
+}
+
+async function openCamera() {
+  const local = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+  setCall({ local });
+  return local;
+}
+
+function setupCall(c) {
+  call = c;
+  call.on('stream', (remote) => setCall({ status: 'active', remote }));
+  call.on('close', endCall);
+  call.on('error', endCall);
+}
+
+// Cuando me llaman (lo usan los dos)
+function listenCalls() {
+  peer.on('call', (c) => {
+    if (call) return c.close(); // ya estoy en otra llamada
+    setupCall(c);
+    setCall({ status: 'ringing' });
+  });
+}
+
+export async function startCall() {
+  if (!conn?.open || call) return;
+  const local = await openCamera();
+  setupCall(peer.call(conn.peer, local));
+  setCall({ status: 'calling' });
+}
+
+export async function answerCall() {
+  const local = await openCamera();
+  if (!call) return endCall(); // han colgado mientras se abría la cámara
+  call.answer(local);
+}
+
+export function endCall() {
+  const c = call;
+  call = null;
+  c?.close();
+  callState.local?.getTracks().forEach((t) => t.stop()); // apaga la cámara
+  setCall({ status: 'idle', local: null, remote: null });
 }
