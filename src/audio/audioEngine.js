@@ -67,7 +67,6 @@ export async function switchMic() {
 
 // TODO (persona 2): grabar y reproducir (MediaRecorder o AudioBuffer) para «Grabar y comparar»
 export async function startRecording() {
-  console.log('start');
   let audioIN = { audio: true };
   // audio: true, para grabar
 
@@ -91,7 +90,6 @@ export async function startRecording() {
       recordArray = [];
       stopMic();
     }
-    console.log(mediaRecorder);
 
   } catch (err) {
     console.log(err.name, err.message);
@@ -100,10 +98,7 @@ export async function startRecording() {
 
 
 export function stopRecording() {
-  console.log('stop');
   mediaRecorder.stop();
-  console.log(recordArray);
-  console.log(mediaRecorder);
 }
 
 // TODO (persona 2): metrónomo con scheduler de look-ahead (T1) y eco retardado con DelayNode
