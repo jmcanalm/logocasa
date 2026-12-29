@@ -85,10 +85,11 @@ export async function startRecording() {
     }
 
     mediaRecorder.onstop = () => {
+      stopMic();
       audioData = new Blob(recordArray, 
       { 'type': 'audio/mp3;' });
       recordArray = [];
-      stopMic();
+
     }
 
   } catch (err) {
@@ -99,6 +100,11 @@ export async function startRecording() {
 
 export function stopRecording() {
   mediaRecorder.stop();
+  mediaRecorder = null;
+}
+
+export function isRecordingOn() {
+  return !!mediaRecorder;
 }
 
 // TODO (persona 2): metrónomo con scheduler de look-ahead (T1) y eco retardado con DelayNode
