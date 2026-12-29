@@ -4,3 +4,7 @@
 .card.call { cursor: pointer; padding: 12px 14px; } /* 2px menos, por el borde */
 .call-icon { width: 52px; height: 52px; background: #e6eaf3; }
 .card.call .pill { min-width: 83px; text-align: center; } /* como «Empezar» */
+.card .btn.small { background: var(--bg); }
+
+.btn.call-start { display: flex; align-items: center; gap: 8px; background: var(--navy); color: #fff; }
+.btn.call-btn { background: #fdebdd; color: #a04a00;}
