@@ -36,6 +36,11 @@ export default function Comparar({ exercise, onBack }) {
           Grabar
         </button>
       )}
+      {isRecording && (
+        <button id="btnStopRecording" className="btn primary" onClick={ () => { setIsRecording(false); }}>
+          Detener
+        </button>
+      )}
     </main>
   );
 }

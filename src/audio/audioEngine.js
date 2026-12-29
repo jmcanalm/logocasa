@@ -71,9 +71,11 @@ export async function record() {
   try {
     stream = await navigator.mediaDevices.getUserMedia(audioIN);
 
-    // Start record
+    // Botón para empezar a grabar
     let start = document.getElementById('btnStartRecording');
 
+    // Botón para detener la grabación
+    let stop = document.getElementById('btnStopRecording');
     // Pasa el audio stream a MediaRecorder
     let mediaRecorder = new MediaRecorder(stream);
   } catch (err) {
@@ -106,11 +108,8 @@ export async function record() {
           audio.play();
         };
   
-        // Start record
-        let start = document.getElementById('btnStart');
-  
         // Stop record
-        let stop = document.getElementById('btnStop');
+        
   
         // 2nd audio tag for play the audio
         let playAudio = document.getElementById('audioPlay');  // Corrected ID
