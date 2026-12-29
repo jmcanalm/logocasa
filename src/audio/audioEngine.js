@@ -78,19 +78,19 @@ export async function startRecording() {
     // Pasa el audio stream a MediaRecorder
     mediaRecorder = new MediaRecorder(stream);
 
-    mediaRecorder.start();
-
     mediaRecorder.ondataavailable = function (ev) {
       recordArray.push(ev.data);
-    }
+    };
 
-    mediaRecorder.onstop = () => {
+    mediaRecorder.onerror = () => {
       stopMic();
-      audioData = new Blob(recordArray, 
-      { 'type': 'audio/mp3;' });
       recordArray = [];
+      mediaRecorder = null;
+    };
 
-    }
+    mediaRecorder.start();
+
+
 
   } catch (err) {
     console.log(err.name, err.message);
@@ -99,8 +99,31 @@ export async function startRecording() {
 
 
 export function stopRecording() {
-  mediaRecorder.stop();
-  mediaRecorder = null;
+  if (!mediaRecorder || mediaRecorder.state === 'inactive') {
+    return Promise.resolve(null);
+  }
+
+  const recorder = mediaRecorder;
+
+  return new Promise((resolve, reject) => {
+    recorder.onstop = () => {
+      stopMic();
+      const type = recorder.mimeType || recordArray[0]?.type || 'audio/webm';
+      audioData = new Blob(recordArray, { type });
+      recordArray = [];
+      mediaRecorder = null;
+      resolve(audioData);
+    };
+
+    recorder.onerror = (ev) => {
+      stopMic();
+      recordArray = [];
+      mediaRecorder = null;
+      reject(ev.error);
+    };
+
+    recorder.stop();
+  });
 }
 
 export function isRecordingOn() {

@@ -7,6 +7,7 @@ import { stopMic, startRecording, stopRecording, isRecordingOn } from '../audio/
 export default function Comparar({ exercise, onBack }) {
   const words = exercise.params.words ?? [];
   const [isRecording, setIsRecording] = useState(false);
+  const [audioData, setAudioData] = useState(null);
   useEffect(() => () => stopMic(), []);
 
   return (
@@ -34,7 +35,8 @@ export default function Comparar({ exercise, onBack }) {
       <button className="btn primary" style= { {background: isRecording ? 'gray' : "#C25E00"  } } onClick={async () => {await startRecording(); setIsRecording(isRecordingOn()); }}>
         Grabar
       </button>
-      <button className="btn primary" style= { {background: isRecording ? "#C25E00" : 'gray' } } onClick={() => {stopRecording(); setIsRecording(isRecordingOn()); }}>
+      <button className="btn primary" style= { {background: isRecording ? "#C25E00" : 'gray' } } onClick={async () => {setAudioData(await stopRecording()); setIsRecording(isRecordingOn());
+      }}>
         Detener
       </button>
     
