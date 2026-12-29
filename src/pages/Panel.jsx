@@ -1,5 +1,5 @@
 // Panel del logopeda (responsable: persona 4, con ayuda de la 1 en la interfaz)
-// Ya asigna ejercicios y recibe resultados entre dos pestañas del mismo navegador.
+// Asigna ejercicios, muestra cómo van los deberes y permite hacer videollamada.
 
 import { useEffect, useState } from 'react';
 import { send, onMessage } from '../comms/link.js';
@@ -27,7 +27,6 @@ const TITLES = {
 };
 
 export default function Panel({ onExit }) {
-  //const [results, setResults] = useState([]);
   const [data, setData] = useState(loadPanel); // { exercises, results }
   const [liveDb, setLiveDb] = useState(null);
   const [tool, setTool] = useState('sonometro');
@@ -87,76 +86,6 @@ export default function Panel({ onExit }) {
     send({ type: 'assign', exercise });
     setData((d) => ({ ...d, exercises: [...d.exercises, exercise] }));
   };
-
-/*   return (
-    <main className="screen wide">
-      <header className="row between">
-        <h1>Panel del logopeda</h1>
-        <button className="btn small" onClick={onExit}>Salir</button>
-      </header>
-
-      <section className="card">
-        <strong>Tu código</strong>
-        <span className="big">{code}</span>
-        <span className="muted small">Dáselo a tu paciente para que se conecte contigo</span>
-      </section>
-
-      <VideoCall name="paciente" />
-
-      <section className="card">
-        <strong>Nivel del paciente en directo</strong>
-        <span className="big">{liveDb === null ? '—' : `${Number.isFinite(liveDb) ? liveDb.toFixed(0) : '−∞'} dBFS`}</span>
-      </section>
-
-      <section className="card">
-        <strong>Asignar ejercicio</strong>
-        <label>Herramienta
-          <select value={tool} onChange={(e) => { setTool(e.target.value); setTitle(TITLES[e.target.value]); }}>
-            {Object.entries(TOOL_NAMES).filter(([k]) => k !== 'espejo').map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </select>
-        </label>
-        <label>Título
-          <input value={title} onChange={(e) => setTitle(e.target.value)} />
-        </label>
-
-        {tool === 'comparar' && (
-          <label>Palabras, separadas por comas
-            <input value={form.words} onChange={setField('words')} />
-          </label>
-        )}
-        {tool === 'sonometro' && (
-          <div className="fields">
-            <label>Segundos<input type="number" min="1" value={form.secs} onChange={setField('secs')} /></label>
-            <label>Repeticiones<input type="number" min="1" value={form.reps} onChange={setField('reps')} /></label>
-          </div>
-        )}
-        {tool === 'ritmo' && (
-          <div className="fields">
-            <label>Pulsos por minuto<input type="number" min="1" value={form.bpm} onChange={setField('bpm')} /></label>
-            <label>Minutos<input type="number" min="1" value={form.minutes} onChange={setField('minutes')} /></label>
-          </div>
-        )}
-
-        <button className="btn primary" onClick={assign} disabled={!valid}>Enviar al paciente</button>
-      </section>
-
-      <section className="card">
-        <strong>Deberes de esta semana</strong>
-        {data.exercises.length === 0 && <span className="muted">Todavía no has asignado nada</span>}
-        {data.exercises.map((e) => (
-          <div key={e.id} className="homework">
-            <span className="homework-tag" style={{ background: TOOL_STYLE[e.tool]?.bg, color: TOOL_STYLE[e.tool]?.fg }}>
-              {TOOL_NAMES[e.tool]}
-            </span>
-            <span className="homework-title">{e.title}</span>
-            <span className="small muted">{progress(e, data.results[e.id])}</span>
-          </div>
-        ))}
-      </section>
-
-
-    </main>
-  ); */
 
   return (
     <main className="screen wide panel">
