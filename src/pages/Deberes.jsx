@@ -12,6 +12,7 @@ import { TOOL_NAMES } from '../contracts.js';
 import { onMessage } from '../comms/link.js';
 import ToolIcon, { TOOL_STYLE } from '../components/ToolIcon.jsx';
 import ConnectCard from '../comms/ConnectCard.jsx';
+import VideoCall from '../comms/VideoCall.jsx';
 
 // Texto corto bajo el título, según la herramienta y sus parámetros
 function detail(e) {
@@ -104,7 +105,8 @@ export default function Deberes({ onOpen, onExit }) {
         );
       })}
 
-      {/* La videollamada la implementa Miriam (persona 4); aquí solo va el acceso */}
+      <VideoCall name="logopeda" />
+
       <button className="card call" disabled>
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
           <rect x="2" y="6" width="14" height="12" rx="2" />
