@@ -67,12 +67,10 @@ export async function switchMic() {
 
 // TODO (persona 2): grabar y reproducir (MediaRecorder o AudioBuffer) para «Grabar y comparar»
 export async function startRecording() {
-  let audioIN = { audio: true };
-  // audio: true, para grabar
 
   // pedir el micrófono
   try {
-    stream = await navigator.mediaDevices.getUserMedia(audioIN);
+    await startMic();
 
 
     // Pasa el audio stream a MediaRecorder
