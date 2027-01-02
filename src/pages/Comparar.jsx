@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Spectrum from '../graphics/Spectrum.jsx';
+import Spectrogram from '../graphics/Spectrogram.jsx';
 import { stopMic } from '../audio/audioEngine.js';
 import Grabador from '../audio/Grabador.jsx';
 import Reproductor from '../audio/Reproductor.jsx';
@@ -69,15 +70,19 @@ useEffect(() => {
         <strong>Modelo del logopeda</strong>
         {/* TODO (persona 2): reproducir la grabación del modelo */}
         <Reproductor url={audioLogopedaUrl}/>
-        {/* TODO (persona 3): espectrograma del modelo (WebGPU + alternativa Canvas 2D) */}
-        <Spectrum color="#1D5FA8" height={100} />
+        {audioLogopedaData
+          ? <Spectrogram audio={audioLogopedaData} />
+          : <span className="muted small">Todavía no hay grabación del logopeda.</span>}
       </section>
 
       <section className="card">
         <strong>Tu grabación</strong>
         {/* grabar, guardar y reproducir la voz del paciente */}
         <Reproductor url={audioUrl}/>
-        <Spectrum color="#C25E00" height={100} />
+        {/* Mientras se graba, el espectro en directo; al terminar, el espectrograma */}
+        {isRecording && <Spectrum color="#C25E00" height={100} />}
+        {!isRecording && audioData && <Spectrogram audio={audioData} />}
+        {!isRecording && !audioData && <span className="muted small">Pulsa «Grabar» y di las palabras.</span>}
       </section>
 
       {/* TODO (persona 2): comparar el centro de energía de la «s» (kHz) entre modelo y paciente */}
