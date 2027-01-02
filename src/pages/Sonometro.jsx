@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { onAudio, startMic, stopMic, isMicOn, switchMic } from '../audio/audioEngine.js';
 import { saveResult } from '../store.js';
 import { send } from '../comms/link.js';
+import Medidor from '../graphics/Medidor.jsx';
 
 export default function Sonometro({ exercise, onBack }) {
   const { secs, minDb, maxDb, reps } = exercise.params;
@@ -61,7 +62,6 @@ export default function Sonometro({ exercise, onBack }) {
     return () => navigator.mediaDevices.removeEventListener("devicechange", handleSwitchMic);
   }, []);
 
-  const pct = Math.min(100, Math.max(0, ((db + 60) / 60) * 100)); // -60..0 dBFS -> 0..100 %
   const msg = db < minDb ? 'Un poco más fuerte' : db > maxDb ? 'Estás forzando' : 'Volumen correcto';
 
   return (
@@ -72,13 +72,9 @@ export default function Sonometro({ exercise, onBack }) {
       </header>
       <h1>{exercise.title}</h1>
       <section className="card center">
-        {/* TODO (persona 3): medidor semicircular como en el mockup */}
-        <div className="meter">
-          <div className="zone" style={{ left: `${((minDb + 60) / 60) * 100}%`, width: `${((maxDb - minDb) / 60) * 100}%` }} />
-          <div className="needle" style={{ left: `${pct}%` }} />
-        </div>
+        <Medidor db={db} minDb={minDb} maxDb={maxDb} />
         <strong className="big">{Number.isFinite(db) ? db.toFixed(0) : '−∞'} dBFS</strong>
-        <span>{msg}</span>
+        <strong className={`status ${db >= minDb && db <= maxDb ? 'ok' : 'off'}`}>{msg}</strong>
       </section>
       <section className="card">
         <div className="row between"><strong>Tiempo aguantando</strong><span>{held.toFixed(1)} / {secs} s</span></div>
