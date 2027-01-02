@@ -3,17 +3,19 @@
 import { useState, useEffect } from 'react';
 import Spectrum from '../graphics/Spectrum.jsx';
 import Spectrogram from '../graphics/Spectrogram.jsx';
-import { stopMic, startRecording, stopRecording, isRecordingOn } from '../audio/audioEngine.js';
+import { stopMic } from '../audio/audioEngine.js';
+import Grabador from '../audio/Grabador.jsx';
+import Reproductor from '../audio/Reproductor.jsx';
 
 export default function Comparar({ exercise, onBack }) {
   const words = exercise.params.words ?? [];
-  const [isRecording, setIsRecording] = useState(false);
   const [audioData, setAudioData] = useState(null);
   const [audioLogopedaData, setAudioLogopedaData] = useState(null);
   const [audioUrl, setAudioUrl] = useState(null);
   const [audioLogopedaUrl, setAudioLogopedaUrl] = useState(null);
   
   useEffect(() => () => stopMic(), []);
+
   
   useEffect(() => {
     if (!audioData) {
@@ -26,16 +28,35 @@ export default function Comparar({ exercise, onBack }) {
     return () => URL.revokeObjectURL(url);
   }, [audioData]);
 
-  useEffect(() => {
-    if (!audioLogopedaData) {
-      setAudioLogopedaUrl(null);
-      return;
-    }
-    const url = URL.createObjectURL(audioLogopedaData);
-    setAudioLogopedaUrl(url);
+useEffect(() => {
+  const controller = new AbortController();
 
-    return () => URL.revokeObjectURL(url);
-  }, [audioLogopedaData]);
+  async function fetchAudio() {
+    try {
+      const res = await fetch('/modelos/sopa.weba', { signal: controller.signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.blob();
+      setAudioLogopedaData(data);
+    } catch (err) {
+      if (err.name !== 'AbortError') console.error('Error cargando audio modelo:', err);
+    }
+  }
+
+  fetchAudio();
+  return () => controller.abort();
+}, []);
+
+useEffect(() => {
+  if (!audioLogopedaData) {
+    setAudioLogopedaUrl(null);
+    return;
+  }
+  const url = URL.createObjectURL(audioLogopedaData);
+  setAudioLogopedaUrl(url);
+
+  return () => URL.revokeObjectURL(url);
+}, [audioLogopedaData]);
+
 
   return (
     <main className="screen">
@@ -48,7 +69,7 @@ export default function Comparar({ exercise, onBack }) {
       <section className="card">
         <strong>Modelo del logopeda</strong>
         {/* TODO (persona 2): reproducir la grabación del modelo */}
-        {audioLogopedaUrl && <audio controls src={audioLogopedaUrl}/>}
+        <Reproductor url={audioLogopedaUrl}/>
         {audioLogopedaData
           ? <Spectrogram audio={audioLogopedaData} />
           : <span className="muted small">Todavía no hay grabación del logopeda.</span>}
@@ -57,7 +78,7 @@ export default function Comparar({ exercise, onBack }) {
       <section className="card">
         <strong>Tu grabación</strong>
         {/* grabar, guardar y reproducir la voz del paciente */}
-        {audioUrl && <audio controls src={audioUrl}/>}
+        <Reproductor url={audioUrl}/>
         {/* Mientras se graba, el espectro en directo; al terminar, el espectrograma */}
         {isRecording && <Spectrum color="#C25E00" height={100} />}
         {!isRecording && audioData && <Spectrogram audio={audioData} />}
@@ -65,12 +86,7 @@ export default function Comparar({ exercise, onBack }) {
       </section>
 
       {/* TODO (persona 2): comparar el centro de energía de la «s» (kHz) entre modelo y paciente */}
-      <button className="btn primary" style= { {background: isRecording ? 'gray' : "#C25E00"  } } onClick={async () => {await startRecording(); setIsRecording(isRecordingOn()); }}>
-        Grabar
-      </button>
-      <button className="btn primary" style= { {background: isRecording ? "#C25E00" : 'gray' } } onClick={async () => {setAudioData(await stopRecording()); setIsRecording(isRecordingOn()); }}>
-        Detener
-      </button>
+      <Grabador onRecord={setAudioData}/>
     
     </main>
   );
