@@ -13,7 +13,7 @@ export default function Comparar({ exercise, onBack }) {
   const [audioLogopedaData, setAudioLogopedaData] = useState(null);
   const [audioUrl, setAudioUrl] = useState(null);
   const [audioLogopedaUrl, setAudioLogopedaUrl] = useState(null);
-  
+  const [isRecording, setIsRecording] = useState(false);
   useEffect(() => () => stopMic(), []);
 
   
@@ -86,7 +86,7 @@ useEffect(() => {
       </section>
 
       {/* TODO (persona 2): comparar el centro de energía de la «s» (kHz) entre modelo y paciente */}
-      <Grabador onRecord={setAudioData}/>
+      <Grabador onRecord={setAudioData} onRecordingChange={setIsRecording}/>
     
     </main>
   );
